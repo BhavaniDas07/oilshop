@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}Shop — Aureum Oils{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1 class="page-title">Our Collection</h1>
+    <p class="page-sub">Explore {{ products|length }} premium oils</p>
+  </div>
+</div>
+
+<div class="container shop-layout">
+  <!-- Sidebar Filters -->
+  <aside class="sidebar">
+    <h3 class="sidebar-title">Filter</h3>
+    <form method="GET" action="{{ url_for('shop') }}" class="filter-form">
+      <div class="filter-group">
+        <label class="filter-label">Search</label>
+        <input type="text" name="search" value="{{ search }}" placeholder="Search oils…" class="filter-input">
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Category</label>
+        <div class="category-filters">
+          <label class="cat-filter {% if not selected_category %}active{% endif %}">
+            <input type="radio" name="category" value="" {% if not selected_category %}checked{% endif %}> All
+          </label>
+          {% for cat in categories %}
+          <label class="cat-filter {% if selected_category == cat %}active{% endif %}">
+            <input type="radio" name="category" value="{{ cat }}" {% if selected_category == cat %}checked{% endif %}> {{ cat }}
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+      <button type="submit" class="btn-filter">Apply Filters</button>
+      {% if selected_category or search %}
+        <a href="{{ url_for('shop') }}" class="btn-clear">Clear</a>
+      {% endif %}
+    </form>
+  </aside>
+
+  <!-- Products Grid -->
+  <div class="products-area">
+    {% if products %}
+      <div class="products-grid">
+        {% for product in products %}
+        <div class="product-card">
+          <a href="{{ url_for('product_detail', id=product.id) }}" class="product-img-wrap">
+            {% if product.image_url %}
+              <img src="{{ product.image_url }}" alt="{{ product.name }}" class="product-img" loading="lazy">
+            {% else %}
+              <div class="product-img-placeholder">⬡</div>
+            {% endif %}
+            <span class="product-category-tag">{{ product.category }}</span>
+            {% if product.stock == 0 %}
+              <span class="out-of-stock-badge">Out of Stock</span>
+            {% endif %}
+          </a>
+          <div class="product-info">
+            <h3 class="product-name"><a href="{{ url_for('product_detail', id=product.id) }}">{{ product.name }}</a></h3>
+            <p class="product-desc">{{ product.description[:90] }}…</p>
+            <div class="product-footer">
+              <span class="product-price">₹{{ "%.2f"|format(product.price) }}</span>
+              {% if current_user %}
+                {% if product.stock > 0 %}
+                  <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST">
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" class="btn-add-cart">Add to Cart</button>
+                  </form>
+                {% else %}
+                  <button class="btn-add-cart" disabled>Out of Stock</button>
+                {% endif %}
+              {% else %}
+                <a href="{{ url_for('login') }}" class="btn-add-cart">Login to Buy</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <span class="empty-icon">⬡</span>
+        <h3>No products found</h3>
+        <p>Try adjusting your filters or <a href="{{ url_for('shop') }}">browse all products</a>.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

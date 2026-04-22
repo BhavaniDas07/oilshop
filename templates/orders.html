@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}My Orders — Aureum Oils{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h1 class="page-title">My Orders</h1>
+  {% if orders %}
+  <div class="orders-table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Order #</th>
+          <th>Date</th>
+          <th>Items</th>
+          <th>Total</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td><strong>#{{ order.id }}</strong></td>
+          <td>{{ order.created_at.strftime('%d %b %Y') }}</td>
+          <td>{{ order.items|length }} item(s)</td>
+          <td>₹{{ "%.2f"|format(order.total) }}</td>
+          <td><span class="status-badge status-{{ order.status|lower }}">{{ order.status }}</span></td>
+          <td><a href="{{ url_for('order_detail', order_id=order.id) }}" class="table-link">View →</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <span class="empty-icon">📦</span>
+    <h3>No orders yet</h3>
+    <p>Place your first order from our shop.</p>
+    <a href="{{ url_for('shop') }}" class="btn-primary">Shop Now</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'admin/base.html' %}
+{% block title %}Admin Dashboard — Aureum Oils{% endblock %}
+
+{% block admin_content %}
+<div class="admin-header">
+  <h1 class="admin-title">Dashboard</h1>
+  <p class="admin-sub">Overview of your store</p>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-icon">👥</span>
+    <div class="stat-body">
+      <span class="stat-num">{{ stats.users }}</span>
+      <span class="stat-label">Total Users</span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon">🛒</span>
+    <div class="stat-body">
+      <span class="stat-num">{{ stats.products }}</span>
+      <span class="stat-label">Products</span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon">📦</span>
+    <div class="stat-body">
+      <span class="stat-num">{{ stats.orders }}</span>
+      <span class="stat-label">Orders</span>
+    </div>
+  </div>
+  <div class="stat-card highlight">
+    <span class="stat-icon">💰</span>
+    <div class="stat-body">
+      <span class="stat-num">₹{{ "%.0f"|format(stats.revenue) }}</span>
+      <span class="stat-label">Total Revenue</span>
+    </div>
+  </div>
+</div>
+
+<div class="admin-section">
+  <div class="section-header-row">
+    <h2 class="admin-section-title">Recent Orders</h2>
+    <a href="{{ url_for('admin_orders') }}" class="view-all">View all →</a>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>Order #</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr>
+      </thead>
+      <tbody>
+        {% for order in recent_orders %}
+        <tr>
+          <td><strong>#{{ order.id }}</strong></td>
+          <td>{{ order.user.username }}</td>
+          <td>₹{{ "%.2f"|format(order.total) }}</td>
+          <td><span class="status-badge status-{{ order.status|lower }}">{{ order.status }}</span></td>
+          <td>{{ order.created_at.strftime('%d %b %Y') }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty-row">No orders yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="admin-quick-actions">
+  <a href="{{ url_for('admin_product_new') }}" class="btn-primary">+ Add Product</a>
+  <a href="{{ url_for('admin_products') }}" class="btn-ghost">Manage Products</a>
+  <a href="{{ url_for('admin_users') }}" class="btn-ghost">Manage Users</a>
+</div>
+{% endblock %}

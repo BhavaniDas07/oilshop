@@ -1,0 +1,49 @@
+{% extends 'admin/base.html' %}
+{% block title %}Orders — Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-header">
+  <h1 class="admin-title">All Orders</h1>
+  <p class="admin-sub">{{ orders|length }} total orders</p>
+</div>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Order #</th>
+        <th>Customer</th>
+        <th>Items</th>
+        <th>Total</th>
+        <th>Status</th>
+        <th>Date</th>
+        <th>Update Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for order in orders %}
+      <tr>
+        <td><strong>#{{ order.id }}</strong></td>
+        <td>{{ order.user.username }}</td>
+        <td>{{ order.items|length }}</td>
+        <td>₹{{ "%.2f"|format(order.total) }}</td>
+        <td><span class="status-badge status-{{ order.status|lower }}">{{ order.status }}</span></td>
+        <td>{{ order.created_at.strftime('%d %b %Y') }}</td>
+        <td>
+          <form method="POST" action="{{ url_for('admin_order_status', id=order.id) }}" class="inline-form">
+            <select name="status" class="inline-select">
+              {% for s in ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'] %}
+              <option {% if order.status == s %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="btn-sm">Save</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="empty-row">No orders found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

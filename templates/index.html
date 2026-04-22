@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}Aureum Oils — Pure Natural Oils{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Est. 2024 · Handcrafted Selection</p>
+    <h1 class="hero-title">Nature's Finest<br><em>Oils & Essences</em></h1>
+    <p class="hero-sub">From cold-pressed cooking oils to rare essential extracts — curated for purity, potency, and purpose.</p>
+    <div class="hero-actions">
+      <a href="{{ url_for('shop') }}" class="btn-primary">Explore the Collection</a>
+      {% if not current_user %}
+        <a href="{{ url_for('register') }}" class="btn-ghost">Create Account</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="hero-ornament">⬡</div>
+</section>
+
+<!-- Categories -->
+{% if categories %}
+<section class="section categories-section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Browse by Category</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="category-grid">
+      {% set cat_icons = {'Cooking Oils': '🫙', 'Essential Oils': '💧', 'Hair & Skin Oils': '✨', 'Medicinal Oils': '🌿'} %}
+      {% for cat in categories %}
+      <a href="{{ url_for('shop', category=cat) }}" class="category-card">
+        <span class="cat-icon">{{ cat_icons.get(cat, '⬡') }}</span>
+        <span class="cat-name">{{ cat }}</span>
+        <span class="cat-arrow">→</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Featured Products -->
+{% if featured %}
+<section class="section featured-section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Featured Selections</h2>
+      <a href="{{ url_for('shop') }}" class="view-all">View all →</a>
+    </div>
+    <div class="products-grid">
+      {% for product in featured %}
+      <div class="product-card">
+        <a href="{{ url_for('product_detail', id=product.id) }}" class="product-img-wrap">
+          {% if product.image_url %}
+            <img src="{{ product.image_url }}" alt="{{ product.name }}" class="product-img" loading="lazy">
+          {% else %}
+            <div class="product-img-placeholder">⬡</div>
+          {% endif %}
+          <span class="product-category-tag">{{ product.category }}</span>
+        </a>
+        <div class="product-info">
+          <h3 class="product-name"><a href="{{ url_for('product_detail', id=product.id) }}">{{ product.name }}</a></h3>
+          <p class="product-desc">{{ product.description[:80] }}…</p>
+          <div class="product-footer">
+            <span class="product-price">₹{{ "%.2f"|format(product.price) }}</span>
+            {% if current_user %}
+              <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST">
+                <input type="hidden" name="quantity" value="1">
+                <button type="submit" class="btn-add-cart" {% if product.stock == 0 %}disabled{% endif %}>
+                  {% if product.stock > 0 %}Add to Cart{% else %}Out of Stock{% endif %}
+                </button>
+              </form>
+            {% else %}
+              <a href="{{ url_for('login') }}" class="btn-add-cart">Login to Buy</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Value Props -->
+<section class="section values-section">
+  <div class="container">
+    <div class="values-grid">
+      <div class="value-item">
+        <span class="value-icon">🌿</span>
+        <h4>100% Natural</h4>
+        <p>No additives, preservatives, or artificial fragrances.</p>
+      </div>
+      <div class="value-item">
+        <span class="value-icon">❄️</span>
+        <h4>Cold-Pressed</h4>
+        <p>Maximum nutrients retained through gentle extraction.</p>
+      </div>
+      <div class="value-item">
+        <span class="value-icon">🔬</span>
+        <h4>Lab-Tested</h4>
+        <p>Every batch verified for purity and potency.</p>
+      </div>
+      <div class="value-item">
+        <span class="value-icon">🚚</span>
+        <h4>Fast Delivery</h4>
+        <p>Shipped securely in protective packaging nationwide.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

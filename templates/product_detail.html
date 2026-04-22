@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} — Aureum Oils{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav class="breadcrumb">
+    <a href="{{ url_for('index') }}">Home</a> /
+    <a href="{{ url_for('shop') }}">Shop</a> /
+    <a href="{{ url_for('shop', category=product.category) }}">{{ product.category }}</a> /
+    <span>{{ product.name }}</span>
+  </nav>
+
+  <div class="product-detail-layout">
+    <div class="product-detail-img">
+      {% if product.image_url %}
+        <img src="{{ product.image_url }}" alt="{{ product.name }}">
+      {% else %}
+        <div class="product-img-placeholder large">⬡</div>
+      {% endif %}
+    </div>
+    <div class="product-detail-info">
+      <span class="product-category-tag">{{ product.category }}</span>
+      <h1 class="product-detail-title">{{ product.name }}</h1>
+      <p class="product-detail-price">₹{{ "%.2f"|format(product.price) }}</p>
+      <p class="product-detail-desc">{{ product.description }}</p>
+
+      <div class="stock-info {% if product.stock == 0 %}out{% elif product.stock < 10 %}low{% endif %}">
+        {% if product.stock == 0 %}
+          ✕ Out of Stock
+        {% elif product.stock < 10 %}
+          ⚠ Only {{ product.stock }} left
+        {% else %}
+          ✓ In Stock ({{ product.stock }} available)
+        {% endif %}
+      </div>
+
+      {% if current_user and product.stock > 0 %}
+        <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST" class="add-to-cart-form">
+          <div class="qty-row">
+            <label for="quantity">Quantity</label>
+            <div class="qty-controls">
+              <button type="button" class="qty-btn" onclick="adjustQty(-1)">−</button>
+              <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ product.stock }}" class="qty-input">
+              <button type="button" class="qty-btn" onclick="adjustQty(1)">+</button>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary full-width">Add to Cart</button>
+        </form>
+      {% elif not current_user %}
+        <a href="{{ url_for('login') }}" class="btn-primary full-width">Login to Purchase</a>
+      {% else %}
+        <button class="btn-primary full-width" disabled>Out of Stock</button>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if related %}
+  <div class="related-section">
+    <h2 class="section-title">Related Products</h2>
+    <div class="products-grid">
+      {% for p in related %}
+      <div class="product-card">
+        <a href="{{ url_for('product_detail', id=p.id) }}" class="product-img-wrap">
+          {% if p.image_url %}
+            <img src="{{ p.image_url }}" alt="{{ p.name }}" class="product-img" loading="lazy">
+          {% else %}
+            <div class="product-img-placeholder">⬡</div>
+          {% endif %}
+        </a>
+        <div class="product-info">
+          <h3 class="product-name"><a href="{{ url_for('product_detail', id=p.id) }}">{{ p.name }}</a></h3>
+          <div class="product-footer">
+            <span class="product-price">₹{{ "%.2f"|format(p.price) }}</span>
+            <a href="{{ url_for('product_detail', id=p.id) }}" class="btn-add-cart">View</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+function adjustQty(delta) {
+  const input = document.getElementById('quantity');
+  const max = parseInt(input.max);
+  const newVal = Math.min(Math.max(1, parseInt(input.value) + delta), max);
+  input.value = newVal;
+}
+</script>
+{% endblock %}

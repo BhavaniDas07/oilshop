@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="admin-brand">Admin Panel</div>
+    <nav class="admin-nav">
+      <a href="{{ url_for('admin_dashboard') }}" class="admin-nav-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
+        <span>📊</span> Dashboard
+      </a>
+      <a href="{{ url_for('admin_products') }}" class="admin-nav-link {% if 'product' in request.endpoint %}active{% endif %}">
+        <span>🛒</span> Products
+      </a>
+      <a href="{{ url_for('admin_users') }}" class="admin-nav-link {% if 'user' in request.endpoint %}active{% endif %}">
+        <span>👥</span> Users
+      </a>
+      <a href="{{ url_for('admin_orders') }}" class="admin-nav-link {% if 'order' in request.endpoint %}active{% endif %}">
+        <span>📦</span> Orders
+      </a>
+      <div class="admin-nav-divider"></div>
+      <a href="{{ url_for('index') }}" class="admin-nav-link">
+        <span>🏠</span> Back to Shop
+      </a>
+    </nav>
+  </aside>
+  <div class="admin-main">
+    {% block admin_content %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'admin/base.html' %}
+{% block title %}Users — Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-header">
+  <div>
+    <h1 class="admin-title">Users</h1>
+    <p class="admin-sub">{{ users|length }} registered users</p>
+  </div>
+</div>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Username</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Joined</th>
+        <th>Orders</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for user in users %}
+      <tr>
+        <td>{{ user.id }}</td>
+        <td><strong>{{ user.username }}</strong></td>
+        <td>{{ user.email }}</td>
+        <td>
+          {% if user.is_admin %}
+            <span class="badge-admin">Admin</span>
+          {% else %}
+            <span class="badge-user">User</span>
+          {% endif %}
+        </td>
+        <td>{{ user.created_at.strftime('%d %b %Y') }}</td>
+        <td>{{ user.orders|length }}</td>
+        <td class="actions-cell">
+          <form method="POST" action="{{ url_for('admin_toggle_admin', id=user.id) }}" style="display:inline">
+            <button type="submit" class="btn-sm">
+              {% if user.is_admin %}Remove Admin{% else %}Make Admin{% endif %}
+            </button>
+          </form>
+          <form method="POST" action="{{ url_for('admin_user_delete', id=user.id) }}" style="display:inline"
+                onsubmit="return confirm('Delete user {{ user.username }}?')">
+            <button type="submit" class="btn-sm danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

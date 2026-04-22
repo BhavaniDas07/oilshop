@@ -1,0 +1,61 @@
+{% extends 'admin/base.html' %}
+{% block title %}{{ action }} Product — Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-header">
+  <div>
+    <a href="{{ url_for('admin_products') }}" class="back-link">← Back to Products</a>
+    <h1 class="admin-title">{{ action }} Product</h1>
+  </div>
+</div>
+
+<div class="form-card">
+  <form method="POST" class="admin-form">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Product Name *</label>
+        <input type="text" name="name" value="{{ product.name if product else '' }}" required placeholder="e.g. Extra Virgin Olive Oil">
+      </div>
+      <div class="form-group">
+        <label>Category *</label>
+        <select name="category" required>
+          {% for cat in ['Cooking Oils', 'Essential Oils', 'Hair & Skin Oils', 'Medicinal Oils'] %}
+          <option value="{{ cat }}" {% if product and product.category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Description *</label>
+      <textarea name="description" rows="4" required placeholder="Detailed product description…">{{ product.description if product else '' }}</textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Price (₹) *</label>
+        <input type="number" name="price" step="0.01" min="0" value="{{ product.price if product else '' }}" required placeholder="0.00">
+      </div>
+      <div class="form-group">
+        <label>Stock Quantity *</label>
+        <input type="number" name="stock" min="0" value="{{ product.stock if product else 0 }}" required>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Image URL</label>
+      <input type="url" name="image_url" value="{{ product.image_url if product else '' }}" placeholder="https://…">
+      {% if product and product.image_url %}
+        <img src="{{ product.image_url }}" alt="Preview" class="img-preview">
+      {% endif %}
+    </div>
+    <div class="form-group checkbox-group">
+      <label class="checkbox-label">
+        <input type="checkbox" name="featured" {% if product and product.featured %}checked{% endif %}>
+        <span>Mark as Featured (shown on homepage)</span>
+      </label>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn-primary">{{ action }} Product</button>
+      <a href="{{ url_for('admin_products') }}" class="btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

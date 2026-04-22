@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Order #{{ order.id }} — Aureum Oils{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="order-detail-header">
+    <div>
+      <a href="{{ url_for('orders') }}" class="back-link">← Back to Orders</a>
+      <h1 class="page-title">Order #{{ order.id }}</h1>
+    </div>
+    <span class="status-badge status-{{ order.status|lower }} large">{{ order.status }}</span>
+  </div>
+
+  <div class="order-meta">
+    <span>Placed on {{ order.created_at.strftime('%d %B %Y at %H:%M') }}</span>
+  </div>
+
+  <div class="order-detail-layout">
+    <div class="order-items">
+      <h3 class="summary-title">Items Ordered</h3>
+      {% for item in order.items %}
+      <div class="order-item-row">
+        {% if item.product.image_url %}
+          <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}" class="order-item-img">
+        {% else %}
+          <div class="cart-img-placeholder small">⬡</div>
+        {% endif %}
+        <div class="order-item-details">
+          <h4>{{ item.product.name }}</h4>
+          <span>{{ item.product.category }}</span>
+        </div>
+        <div class="order-item-qty">× {{ item.quantity }}</div>
+        <div class="order-item-price">₹{{ "%.2f"|format(item.unit_price * item.quantity) }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="order-total-box">
+      <h3 class="summary-title">Summary</h3>
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <span>₹{{ "%.2f"|format(order.total) }}</span>
+      </div>
+      <div class="summary-row">
+        <span>Shipping</span>
+        <span>Free</span>
+      </div>
+      <div class="summary-row summary-total">
+        <span>Total</span>
+        <span>₹{{ "%.2f"|format(order.total) }}</span>
+      </div>
+      <a href="{{ url_for('shop') }}" class="btn-primary full-width mt-sm">Shop Again</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
